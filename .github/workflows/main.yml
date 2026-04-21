@@ -1,0 +1,25 @@
+# .github/workflows/orders-row-count.yml
+name: Orders Row Count → Slack
+
+on:
+  schedule:
+    - cron: "0 14 * * 1-5"  # 9 AM CT, weekdays
+  workflow_dispatch:          # allow manual runs
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: python routine_orders_row_count.py
+        env:
+          METABASE_URL: ${{ secrets.METABASE_URL }}
+          METABASE_API_KEY: ${{ secrets.METABASE_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
